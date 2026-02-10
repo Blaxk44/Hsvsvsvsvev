@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <meta property="og:title" content="AdTONX - Watch Ads, Earn TON 🔥">
+    <meta property="og:description" content="Watch ads, complete tasks, and earn TON cryptocurrency!">
+    <meta property="og:image" content="https://ibb.co/MkPh5nhK/Gemini-Generated-Image-fposthfposthfpos-1.png">
+    <meta property="og:url" content="https://freeclaimly.com">
+    <meta property="og:type" content="website">
+    
+    <title>AdTONX - Watch Ads, Earn TON</title>
+    <link rel="icon" href="https://ibb.co/MkPh5nhK/Gemini-Generated-Image-fposthfposthfpos-1.png" type="image/png">
+    
+    <!-- Bootstrap -->
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.0.0/firebase-auth-compat.js"></script>
+    
+    
+    <!-- Adexium Ads -->
+    <script type="text/javascript" src="https://cdn.tgads.space/assets/js/adexium-widget.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #0088cc;
+            --primary-dark: #006699;
+            --secondary: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --white: #ffffff;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px 30px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .logo-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 136, 204, 0.3);
+            border: 3px solid var(--white);
+        }
+
+        .app-title h2 {
+            color: var(--dark);
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .app-title p {
+            color: var(--primary);
+            font-size: 14px;
+            margin: 5px 0 0 0;
+            font-weight: 500;
+        }
+
+        .stats-card {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--white);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 25px 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .btn-adtonx {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white);
+            border: none;
+            border-radius: 15px;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 10px 0;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 136, 204, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-adtonx:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 136, 204, 0.4);
+        }
+
+        .btn-adtonx:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--dark);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .loading-container {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(0, 136, 204, 0.1);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: var(--dark);
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .loading-details {
+            color: var(--primary);
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .features-list {
+            text-align: left;
+            margin: 25px 0;
+            padding-left: 20px;
+        }
+
+        .features-list li {
+            margin: 10px 0;
+            color: var(--dark);
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .features-list li i {
+            color: var(--secondary);
+            font-size: 16px;
+        }
+
+        .referral-note {
+            background: rgba(46, 204, 113, 0.1);
+            border-left: 4px solid var(--secondary);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .referral-note h6 {
+            color: var(--secondary);
+            margin-bottom: 5px;
+        }
+
+        .referral-note p {
+            color: var(--dark);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: var(--white);
+            border-radius: 20px 20px 0 0;
+            border: none;
+        }
+
+        .modal-title {
+            font-weight: 600;
+        }
+
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid var(--light);
+            padding: 12px 15px;
+            margin: 10px 0;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.2rem rgba(0, 136, 204, 0.25);
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 30px 20px;
+                width: 95%;
+            }
+            
+            .app-title h2 {
+                font-size: 24px;
+            }
+            
+            .btn-adtonx {
+                padding: 12px 20px;
+                font-size: 14px;
+            }
+        }
+
+        /* Success Animation */
+        .success-checkmark {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .success-checkmark .checkmark {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: block;
+            stroke-width: 2;
+            stroke: var(--secondary);
+            stroke-miterlimit: 10;
+            box-shadow: inset 0px 0px 0px var(--secondary);
+            animation: fill .4s ease-in-out .4s forwards, scale .3s ease-in-out .9s both;
+        }
+
+        .success-checkmark .checkmark__check {
+            transform-origin: 50% 50%;
+            stroke-dasharray: 48;
+            stroke-dashoffset: 48;
+            animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
+        }
+
+        @keyframes stroke {
+            100% { stroke-dashoffset: 0; }
+        }
+
+        @keyframes scale {
+            0%, 100% { transform: none; }
+            50% { transform: scale3d(1.1, 1.1, 1); }
+        }
+
+        @keyframes fill {
+            100% { box-shadow: inset 0px 0px 0px 30px var(--secondary); }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container" id="loginContainer">
+    <!-- Logo and Title -->
+    <div class="logo-container">
+        <img src="https://ibb.co/MkPh5nhK" 
+             alt="AdTONX Logo" 
+             class="logo-img">
+        <div class="app-title">
+            <h2>AdTONX</h2>
+            <p>Watch Ads • Earn TON</p>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-container" id="loadingState">
+        <div class="spinner"></div>
+        <div class="loading-text">Initializing AdTONX...</div>
+        <div class="loading-details" id="loadingDetails">Connecting to your wallet</div>
+    </div>
+
+    <!-- Main Content (Hidden Initially) -->
+    <div id="mainContent" style="display: none;">
+        <!-- Quick Stats -->
+        <div class="stats-card">
+            <div class="stat-item">
+                <span>Available Balance:</span>
+                <span class="stat-value" id="balanceDisplay">0.000 TON</span>
+            </div>
+            <div class="stat-item">
+                <span>Today's Earnings:</span>
+                <span class="stat-value" id="todayEarnings">0.000 TON</span>
+            </div>
+            <div class="stat-item">
+                <span>Ads Watched:</span>
+                <span class="stat-value" id="adsWatched">0/3000</span>
+            </div>
+        </div>
+
+        <!-- Features List -->
+        <ul class="features-list">
+            <li><i class="fas fa-check-circle"></i> Watch ads & earn 0.005-0.08 TON each</li>
+            <li><i class="fas fa-check-circle"></i> Complete tasks for extra rewards</li>
+            <li><i class="fas fa-check-circle"></i> 10% lifetime referral commission</li>
+            <li><i class="fas fa-check-circle"></i> Weekly CPM bonus: 0.25 TON</li>
+            <li><i class="fas fa-check-circle"></i> Withdraw to TON wallet</li>
+        </ul>
+
+        <!-- Referral Note -->
+        <div class="referral-note" id="referralNote" style="display: none;">
+            <h6><i class="fas fa-gift"></i> Referral Bonus Active!</h6>
+            <p>You joined via referral link! Earn extra rewards.</p>
+        </div>
+
+        <!-- Action Buttons -->
+        <button class="btn btn-adtonx" onclick="startApp()">
+            <i class="fas fa-play-circle"></i> Start Earning TON
+        </button>
+        
+        <button class="btn btn-adtonx btn-secondary" onclick="viewStats()">
+            <i class="fas fa-chart-line"></i> View Statistics
+        </button>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal fade" id="successModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Welcome to AdTONX! 🎉</h5>
+                </div>
+                <div class="modal-body text-center">
+                    <div class="success-checkmark">
+                        <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                            <circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/>
+                            <path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                        </svg>
+                    </div>
+                    <h4 class="mt-3">Account Created!</h4>
+                    <p>You're ready to start earning TON.</p>
+                    <p><strong>Balance:</strong> <span id="initialBalance">0.000 TON</span></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-adtonx w-100" onclick="closeModal()">
+                        <i class="fas fa-rocket"></i> Launch App
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+<script>
+    // ============================================
+    // 🔥 FIREBASE CONFIGURATION
+    // ============================================
+    const firebaseConfig = {
+        apiKey: "AIzaSyCToNn1VqYZrZjjbbBA2KW126ZBso-0D80",
+        authDomain: "adtonx-bot.firebaseapp.com",
+        projectId: "adtonx-bot",
+        storageBucket: "adtonx-bot.firebasestorage.app",
+        messagingSenderId: "290170776005",
+        appId: "1:290170776005:web:82f88036aa42d080e2c3ac",
+        measurementId: "G-6S0F9NY64F"
+    };
+
+    // ============================================
+    // 🎮 GLOBAL VARIABLES
+    // ============================================
+    let tg = null;
+    let db = null;
+    let currentUser = null;
+    let referralCode = null;
+    
+    // Mock user data for testing
+    const mockUser = {
+        id: 'demo_user',
+        username: 'demo_user',
+        first_name: 'Demo',
+        balance: 0.525,
+        total_earned: 2.345,
+        today_earnings: 0.125,
+        ads_watched: 156,
+        tasks_completed: 8,
+        referral_count: 3,
+        wallet_address: null,
+        status: 'active',
+        created_at: new Date().toISOString()
+    };
+
+    // ============================================
+    // 🚀 INITIALIZATION
+    // ============================================
+    document.addEventListener('DOMContentLoaded', async function() {
+        try {
+            updateLoadingDetails('Loading Telegram WebApp...');
+            
+            // Initialize Telegram WebApp
+            if (typeof Telegram !== 'undefined') {
+                tg = Telegram.WebApp;
+                tg.expand();
+                tg.ready();
+                tg.enableClosingConfirmation();
+                tg.setHeaderColor('#0088cc');
+                tg.setBackgroundColor('#f5f7fa');
+                
+                console.log('✅ Telegram WebApp initialized');
+                updateLoadingDetails('Telegram connected ✓');
+            } else {
+                console.log('⚠️ Running in browser mode');
+                updateLoadingDetails('Running in browser mode');
+            }
+
+            // Initialize Firebase
+            updateLoadingDetails('Connecting to Firebase...');
+            try {
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+                console.log('✅ Firebase initialized');
+                updateLoadingDetails('Firebase connected ✓');
+            } catch (firebaseError) {
+                console.log('⚠️ Firebase initialization failed:', firebaseError);
+                updateLoadingDetails('Using offline mode');
+            }
+
+            // Initialize Adexium Ads
+            updateLoadingDetails('Loading ad networks...');
+            try {
+                if (typeof AdexiumWidget !== 'undefined') {
+                    window.adexiumWidget = new AdexiumWidget({
+                        wid: '593e85f5-6028-4ee2-bf80-f7729b16a482',
+                        adFormat: 'interstitial'
+                    });
+                    console.log('✅ Adexium Ads initialized');
+                    updateLoadingDetails('Ad networks ready ✓');
+                }
+            } catch (error) {
+                console.log('⚠️ Adexium initialization failed:', error);
+            }
+
+            // Get referral code from Telegram
+            if (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) {
+                referralCode = tg.initDataUnsafe.start_param;
+                if (referralCode.startsWith('ref_')) {
+                    document.getElementById('referralNote').style.display = 'block';
+                }
+            }
+
+            // Load or create user
+            updateLoadingDetails('Loading your account...');
+            await loadUser();
+            
+            // Show main content
+            setTimeout(() => {
+                document.getElementById('loadingState').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+                updateUI();
+            }, 1000);
+
+        } catch (error) {
+            console.error('❌ Initialization error:', error);
+            updateLoadingDetails('Error: ' + error.message);
+            // Show error state
+            document.getElementById('loadingState').innerHTML = `
+                <div style="color: #e74c3c; font-size: 3rem;">⚠️</div>
+                <div class="loading-text">Initialization Failed</div>
+                <div class="loading-details">${error.message}</div>
+                <button class="btn btn-adtonx mt-3" onclick="location.reload()">
+                    <i class="fas fa-redo"></i> Retry
+                </button>
+            `;
+        }
+    });
+
+    // ============================================
+    // 👤 USER MANAGEMENT
+    // ============================================
+    async function loadUser() {
+        try {
+            // Check if in Telegram
+            if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                const tgUser = tg.initDataUnsafe.user;
+                const userId = tgUser.id.toString();
+                
+                if (db) {
+                    // Try to get user from Firebase
+                    const userRef = db.collection('users').doc(userId);
+                    const doc = await userRef.get();
+                    
+                    if (doc.exists) {
+                        currentUser = { id: doc.id, ...doc.data() };
+                        console.log('✅ User loaded from Firebase');
+                    } else {
+                        // Create new user
+                        currentUser = createNewUser(tgUser, referralCode);
+                        await userRef.set(currentUser);
+                        console.log('✅ New user created in Firebase');
+                        
+                        // Show welcome modal
+                        setTimeout(() => {
+                            document.getElementById('initialBalance').textContent = currentUser.balance.toFixed(3) + ' TON';
+                            $('#successModal').modal('show');
+                        }, 1500);
+                    }
+                    
+                    // Update last active
+                    await userRef.update({
+                        last_active: new Date().toISOString()
+                    });
+                } else {
+                    // Use mock data if Firebase not available
+                    currentUser = {
+                        ...mockUser,
+                        id: userId,
+                        username: tgUser.username || 'user',
+                        first_name: tgUser.first_name,
+                        referred_by: referralCode
+                    };
+                    console.log('✅ Using mock user data');
+                    
+                    // Show welcome modal
+                    setTimeout(() => {
+                        document.getElementById('initialBalance').textContent = currentUser.balance.toFixed(3) + ' TON';
+                        $('#successModal').modal('show');
+                    }, 1500);
+                }
+            } else {
+                // Use demo data for browser testing
+                currentUser = mockUser;
+                console.log('✅ Using demo data for testing');
+                
+                // Show welcome modal for demo
+                setTimeout(() => {
+                    document.getElementById('initialBalance').textContent = currentUser.balance.toFixed(3) + ' TON';
+                    $('#successModal').modal('show');
+                }, 1500);
+            }
+            
+        } catch (error) {
+            console.error('❌ Error loading user:', error);
+            // Fallback to mock data
+            currentUser = mockUser;
+        }
+    }
+
+    function createNewUser(tgUser, referralCode) {
+        return {
+            id: tgUser.id.toString(),
+            telegram_id: tgUser.id,
+            username: tgUser.username || 'user_' + tgUser.id,
+            first_name: tgUser.first_name,
+            last_name: tgUser.last_name || '',
+            balance: 0,
+            total_earned: 0,
+            today_earnings: 0,
+            ads_watched: 0,
+            ads_monetag: 0,
+            ads_adexium: 0,
+            ads_adsgram: 0,
+            cpm_clicks: 0,
+            tasks_completed: 0,
+            referral_count: 0,
+            referral_earnings: 0,
+            wallet_address: null,
+            referred_by: referralCode,
+            status: 'active',
+            created_at: new Date().toISOString(),
+            last_active: new Date().toISOString()
+        };
+    }
+
+    // ============================================
+    // 🎨 UI UPDATES
+    // ============================================
+    function updateUI() {
+        if (!currentUser) return;
+        
+        // Update balance display
+        document.getElementById('balanceDisplay').textContent = currentUser.balance.toFixed(3) + ' TON';
+        document.getElementById('todayEarnings').textContent = (currentUser.today_earnings || 0).toFixed(3) + ' TON';
+        document.getElementById('adsWatched').textContent = (currentUser.ads_watched || 0) + '/3000';
+    }
+
+    function updateLoadingDetails(text) {
+        const detailsEl = document.getElementById('loadingDetails');
+        if (detailsEl) {
+            detailsEl.textContent = text;
+        }
+    }
+
+    // ============================================
+    // 🎯 APP ACTIONS
+    // ============================================
+    function startApp() {
+        // Redirect to main app
+        if (tg) {
+            tg.showPopup({
+                title: 'Launching AdTONX',
+                message: 'Opening main application...',
+                buttons: [{ type: 'ok' }]
+            });
+        }
+        
+        // In production, redirect to main app page
+        // For now, show alert
+        alert('🎬 AdTONX App Launching...\n\nFeatures:\n• Watch ads from 3 networks\n• Earn 0.005-0.08 TON per ad\n• Complete tasks for rewards\n• Refer friends for 10% commission\n• Withdraw to TON wallet');
+    }
+
+    function viewStats() {
+        if (!currentUser) return;
+        
+        const statsMessage = `📊 Your Statistics:\n\n` +
+                           `💰 Balance: ${currentUser.balance.toFixed(3)} TON\n` +
+                           `📈 Today: ${(currentUser.today_earnings || 0).toFixed(3)} TON\n` +
+                           `📺 Ads Watched: ${currentUser.ads_watched || 0}/3000\n` +
+                           `✅ Tasks Completed: ${currentUser.tasks_completed || 0}\n` +
+                           `👥 Referrals: ${currentUser.referral_count || 0}\n` +
+                           `💳 Wallet: ${currentUser.wallet_address || 'Not set'}`;
+        
+        if (tg) {
+            tg.showPopup({
+                title: 'Your Stats',
+                message: statsMessage,
+                buttons: [{ type: 'ok' }]
+            });
+        } else {
+            alert(statsMessage);
+        }
+    }
+
+    function closeModal() {
+        $('#successModal').modal('hide');
+    }
+
+    // ============================================
+    // 📺 AD NETWORK FUNCTIONS (Placeholders)
+    // ============================================
+    function showMonetagAd() {
+        // Monetag ad integration
+        if (typeof show_10551237 !== 'undefined') {
+            show_10551237().then(() => {
+                completeAd('monetag');
+            });
+        } else {
+            // Mock ad for testing
+            mockAd('monetag');
+        }
+    }
+
+    function showAdexiumAd() {
+        // Adexium ad integration
+        if (window.adexiumWidget) {
+            window.adexiumWidget.showAd();
+            setTimeout(() => completeAd('adexium'), 10000); // 10 seconds
+        } else {
+            mockAd('adexium');
+        }
+    }
+
+    function showAdsgramAd() {
+        // AdsGram ad integration - iframe
+        const adUrl = 'https://otieu.com/4/10551270';
+        if (confirm('Open AdsGram ad? This will open in a new window.')) {
+            window.open(adUrl, '_blank');
+            setTimeout(() => completeAd('adsgram'), 5000);
+        }
+    }
+
+    function mockAd(network) {
+        // Mock ad for testing
+        if (tg) {
+            tg.showPopup({
+                title: `📺 ${network.toUpperCase()} Ad`,
+                message: 'Watch this demo ad for 5 seconds to earn TON',
+                buttons: [{
+                    type: 'default',
+                    text: 'Watch Ad',
+                    id: 'watch'
+                }]
+            }, (btnId) => {
+                if (btnId === 'watch') {
+                    tg.showPopup({
+                        title: '⏳ Ad Playing...',
+                        message: 'Please wait 5 seconds',
+                        buttons: []
+                    });
+                    
+                    setTimeout(() => {
+                        tg.closePopup();
+                        completeAd(network);
+                    }, 5000);
+                }
+            });
+        } else {
+            if (confirm(`Watch ${network} ad for 5 seconds?`)) {
+                alert('⏳ Ad playing...');
+                setTimeout(() => {
+                    completeAd(network);
+                }, 5000);
+            }
+        }
+    }
+
+    async function completeAd(network) {
+        const reward = calculateAdReward(network);
+        
+        // Update user
+        if (db && currentUser) {
+            const userRef = db.collection('users').doc(currentUser.id);
+            await userRef.update({
+                balance: firebase.firestore.FieldValue.increment(reward),
+                total_earned: firebase.firestore.FieldValue.increment(reward),
+                today_earnings: firebase.firestore.FieldValue.increment(reward),
+                ads_watched: firebase.firestore.FieldValue.increment(1),
+                last_active: new Date().toISOString()
+            });
+            
+            // Update specific ad network count
+            if (network === 'monetag') {
+                await userRef.update({
+                    ads_monetag: firebase.firestore.FieldValue.increment(1)
+                });
+            } else if (network === 'adexium') {
+                await userRef.update({
+                    ads_adexium: firebase.firestore.FieldValue.increment(1)
+                });
+            } else if (network === 'adsgram') {
+                await userRef.update({
+                    ads_adsgram: firebase.firestore.FieldValue.increment(1),
+                    cpm_clicks: firebase.firestore.FieldValue.increment(1)
+                });
+            }
+        } else if (currentUser) {
+            // Update mock user
+            currentUser.balance += reward;
+            currentUser.total_earned += reward;
+            currentUser.today_earnings += reward;
+            currentUser.ads_watched += 1;
+            
+            if (network === 'monetag') {
+                currentUser.ads_monetag = (currentUser.ads_monetag || 0) + 1;
+            } else if (network === 'adexium') {
+                currentUser.ads_adexium = (currentUser.ads_adexium || 0) + 1;
+            } else if (network === 'adsgram') {
+                currentUser.ads_adsgram = (currentUser.ads_adsgram || 0) + 1;
+                currentUser.cpm_clicks = (currentUser.cpm_clicks || 0) + 1;
+            }
+        }
+        
+        updateUI();
+        
+        // Show success
+        if (tg) {
+            tg.showPopup({
+                title: '🎉 Ad Completed!',
+                message: `You earned ${reward.toFixed(3)} TON from ${network}!\nNew balance: ${currentUser.balance.toFixed(3)} TON`,
+                buttons: [{ type: 'ok' }]
+            });
+        } else {
+            alert(`🎉 You earned ${reward.toFixed(3)} TON!\nNew balance: ${currentUser.balance.toFixed(3)} TON`);
+        }
+        
+        // Check for bonuses
+        checkBonuses();
+    }
+
+    function calculateAdReward(network) {
+        const adsWatched = currentUser.ads_watched || 0;
+        let baseReward = 0.005;
+        
+        // Tier-based rewards
+        if (adsWatched >= 400 && adsWatched < 1000) {
+            baseReward = 0.05;
+        } else if (adsWatched >= 1000) {
+            baseReward = 0.08;
+        }
+        
+        // CPM bonus for AdsGram
+        if (network === 'adsgram') {
+            const cpmClicks = currentUser.cpm_clicks || 0;
+            if (cpmClicks >= 10000) {
+                baseReward += 0.25;
+            } else {
+                baseReward += cpmClicks * 0.0028;
+            }
+        }
+        
+        return parseFloat(baseReward.toFixed(3));
+    }
+
+    function checkBonuses() {
+        if (!currentUser) return;
+        
+        // Check CPM bonus
+        if (currentUser.cpm_clicks >= 10000) {
+            if (tg) {
+                tg.showPopup({
+                    title: '🏆 CPM Bonus Unlocked!',
+                    message: '🎉 Congratulations! You completed 10,000 clicks!\n💰 Bonus: 0.25 TON added to your balance!',
+                    buttons: [{ type: 'ok' }]
+                });
+            }
+        }
+        
+        // Check tier bonuses
+        const adsWatched = currentUser.ads_watched || 0;
+        if (adsWatched === 400 || adsWatched === 1000) {
+            if (tg) {
+                tg.showPopup({
+                    title: '⭐ Tier Upgraded!',
+                    message: `You reached ${adsWatched} ads watched!\nHigher rewards unlocked!`,
+                    buttons: [{ type: 'ok' }]
+                });
+            }
+        }
+    }
+
+    // ============================================
+    // 🔗 HELPER FUNCTIONS
+    // ============================================
+    function generateReferralLink() {
+        if (!currentUser) return '#';
+        return `https://t.me/AdTONX_Bot?start=ref_${currentUser.id}`;
+    }
+
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            if (tg) {
+                tg.showPopup({
+                    title: '📋 Copied!',
+                    message: 'Link copied to clipboard',
+                    buttons: [{ type: 'ok' }]
+                });
+            } else {
+                alert('Copied to clipboard!');
+            }
+        });
+    }
+
+    // ============================================
+    // 🌐 WINDOW FUNCTIONS (for button onclick)
+    // ============================================
+    window.startApp = startApp;
+    window.viewStats = viewStats;
+    window.closeModal = closeModal;
+    window.showMonetagAd = showMonetagAd;
+    window.showAdexiumAd = showAdexiumAd;
+    window.showAdsgramAd = showAdsgramAd;
+</script>
+
+</body>
+</html>
